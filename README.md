@@ -1,63 +1,58 @@
-# MotorForge
+<p align="center"><img src="docs/logo.svg" width="112" alt=""></p>
+<h1 align="center">MotorForge</h1>
+<p align="center">An engine simulator that, when something breaks, tells you <b>why</b>.</p>
+<p align="center">
+  <a href="#what-it-does">What it does</a> ·
+  <a href="#run-it"><b>Run it</b></a> ·
+  <a href="#where-it-is-going">Where it is going</a> ·
+  <a href="ARCHITECTURE.md">Architecture (Spanish)</a>
+</p>
 
-Offline desktop app that simulates an internal-combustion engine and explains every failure
-with its **causal chain**:
+<p align="center"><img src="docs/cover.webp" alt="A piston with a spark, surrounded by a crankshaft, valves, springs and gears"></p>
+
+Most simulators say *"engine failed"*. MotorForge follows the chain back to where it started:
 
 ```
-boost 2.4 bar → peak pressure 190 bar → con-rod load 82 kN > buckling limit 74 kN
+boost 2.4 bar  →  peak pressure 190 bar  →  con-rod load 82 kN  >  buckling limit 74 kN
 ```
 
-![Physics lab: the reference engine's reciprocating assembly as rigid bodies](docs/physics-lab.png)
+<p align="center"><img src="docs/physics-lab.png" alt="The physics lab: crankshaft, rods and pistons moving inside the open block"></p>
 
-> **Status: in development.** Today it simulates **one built-in reference engine** end to end.
-> Building your own engines (3D assembler, engine designer, importing your parts) is work in
-> progress.
+> **In development.** Today it simulates one built-in reference engine from start to finish. Building your own is on the way. The interface is in Spanish.
 
-## Works today (reference engine)
+## What it does
 
-- **Engine model** — 0D single-zone Otto cycle (Wiebe combustion, Woschni-style heat transfer,
-  Chen-Flynn friction), dyno curves (power/torque vs RPM), knock from required octane, ECU maps
-  (λ and ignition advance over RPM × load) and fuel system.
-- **Explainable failures** — every term in the physics model records its dependencies, so a
-  failure event carries the chain of causes that produced it.
-- **Physics lab** — the reciprocating assembly as Rapier rigid bodies with revolute and prismatic
-  joints; breakage destroys joints and frees parts. Synthesised engine audio and F1-style telemetry.
-- **Endurance runs** — accumulated wear (Miner fatigue, ring-land pitting, thermal creep,
-  bearings) that persists between runs.
-- **Projects** — save/open `.mforge.json`, A/B dyno comparison, run history and CSV export.
+- **Power bench.** Power and torque curves, knock, fuel, and maps for mixture and ignition timing.
+- **Failures you can follow.** Each value in the model remembers what it came from, so a breakage arrives with its causes.
+- **Physics lab.** Pistons, rods and crankshaft as real moving bodies. If something breaks, its joints give way and the parts come loose. With engine sound and telemetry.
+- **Endurance.** Wear builds up from one run to the next: fatigue, ring lands, heat, bearings.
+- **Projects.** Save them, compare two setups on the bench and export to CSV.
 
-![Power bench: dyno curve and structural verdict](docs/dyno.png)
-
-## In progress
-
-- **3D assembler** — import your own CAD parts (STEP/IGES/STL), tag what each mesh is, and
-  measure bore, stroke, rod length and chamber volume from the geometry.
-- **Engine designer** — author engines beyond the reference one, with limits derived by
-  scaling laws.
-- **Limits from geometry** — analytic limits (Euler buckling, Lamé, Goodman) and a voxel FEA
-  solver (matrix-free conjugate gradient) for imported parts.
-
-## Design principles
-
-1. **Explainable** — no failure without a cause chain.
-2. **One limits contract** — the simulation consumes `DerivedLimit[]` regardless of where a
-   limit comes from (catalogue, formulas, voxel FEA or manual input).
-3. **Deterministic** — same engine + same config ⇒ same result, so failures are reproducible.
-4. **Simplified but coherent physics** — never dynamic CFD/FEA.
-
-See [ARCHITECTURE.md](ARCHITECTURE.md) for the full design (in Spanish).
-
-## Stack
-
-Electron · electron-vite · React 19 · TypeScript · Zustand · Three.js / React Three Fiber ·
-Rapier (WASM) · occt-import-js · three-mesh-bvh · Vitest (178 tests)
+<p align="center"><img src="docs/dyno.png" alt="The power bench, with the power curve and the verdict on whether the engine holds"></p>
 
 ## Run it
 
+You need Node.js. It works offline.
+
 ```bash
+git clone https://github.com/VortexJer/MotorForge.git
+cd MotorForge
 npm install
-npm run dev        # development
-npm test           # Vitest suite
-npm run typecheck
-npm run dist       # build + Windows installer (electron-builder)
+npm run dev
 ```
+
+`npm run dist` builds the Windows installer and `npm test` runs the tests.
+
+## Where it is going
+
+- **3D assembler:** import your own parts (STEP, IGES, STL) and measure bore, stroke and chamber from the geometry.
+- **Engine designer:** engines beyond the reference one.
+- **Limits from the shape of the part:** formulas and a finite-element solver for imported pieces.
+
+## How faithful it is
+
+It is a simplified model that stays coherent: a single-zone Otto cycle with published correlations (Wiebe, Woschni, Chen-Flynn), not fluid dynamics. The same engine with the same settings always gives the same result. Use it to understand and compare, not to certify a real engine.
+
+[Full design, in Spanish](ARCHITECTURE.md).
+
+**Built with** Electron, React, TypeScript, Three.js and Rapier.
