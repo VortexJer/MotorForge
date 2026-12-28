@@ -10,13 +10,26 @@
 
 <p align="center"><img src="docs/cover.webp" alt="A piston with a spark, surrounded by a crankshaft, valves, springs and gears"></p>
 
-Most simulators say *"engine failed"*. MotorForge follows the chain back to where it started:
+<p align="center"><img src="docs/lab.webp" alt="An engine revving in the physics lab until an aluminium connecting rod snaps and the piston comes loose"></p>
+<p align="center"><sub>The physics lab: an aluminium connecting rod, one pull too many. Recorded from the program.</sub></p>
 
-```
-boost 2.4 bar  →  peak pressure 190 bar  →  con-rod load 82 kN  >  buckling limit 74 kN
-```
+Most simulators say *"engine failed"*. MotorForge follows the chain back to where it started.
 
-<p align="center"><img src="docs/physics-lab.png" alt="The physics lab: crankshaft, rods and pistons moving inside the open block"></p>
+## Break one yourself
+
+The stock engine makes 189 hp and holds. Now, on the power bench:
+
+1. Fit the **GT3582 turbo**, the **1000 cc injectors** and the **double fuel pump**.
+2. Switch to **E85** and ask for **2.4 bar** of boost.
+3. Run it. It makes 237 hp and dies at 4000 rpm.
+
+<p align="center"><img src="docs/bench.webp" alt="The bench: parts are changed one by one until the verdict goes from holds to breaks at 4000 rpm"></p>
+
+And this is the part we care about, the answer to *why*:
+
+<p align="center"><img src="docs/failure.webp" width="760" alt="Failure card: real boost 2.1 bar, engine knocking, peak pressure 126.1 bar over a limit of 125.0 bar, piston crown broken"></p>
+
+The turbo never reached the 2.4 bar you asked for. At 2.1 the engine was already knocking, the knock added heat, and the pressure went 1.1 bar over what a cast piston can take. A forged piston or less boost: you decide which.
 
 > **In development.** Today it simulates one built-in reference engine from start to finish. Building your own is on the way. The interface is in Spanish.
 
@@ -27,8 +40,6 @@ boost 2.4 bar  →  peak pressure 190 bar  →  con-rod load 82 kN  >  buckling 
 - **Physics lab.** Pistons, rods and crankshaft as real moving bodies. If something breaks, its joints give way and the parts come loose. With engine sound and telemetry.
 - **Endurance.** Wear builds up from one run to the next: fatigue, ring lands, heat, bearings.
 - **Projects.** Save them, compare two setups on the bench and export to CSV.
-
-<p align="center"><img src="docs/dyno.png" alt="The power bench, with the power curve and the verdict on whether the engine holds"></p>
 
 ## Run it
 
@@ -51,7 +62,13 @@ npm run dev
 
 ## How faithful it is
 
-It is a simplified model that stays coherent: a single-zone Otto cycle with published correlations (Wiebe, Woschni, Chen-Flynn), not fluid dynamics. The same engine with the same settings always gives the same result. Use it to understand and compare, not to certify a real engine.
+It is a simplified model that stays coherent: a single-zone Otto cycle with published correlations (Wiebe, Woschni, Chen-Flynn), not fluid dynamics. The same engine with the same settings always gives the same result.
+
+| Good for | Not for |
+|---|---|
+| Understanding why a setup breaks | Certifying a real engine |
+| Comparing two sets of parts | Predicting your car's exact power |
+| Seeing which part gives way first | Exhaust or intake flow design |
 
 [Full design, in Spanish](ARCHITECTURE.md).
 
